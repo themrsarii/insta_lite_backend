@@ -1,7 +1,6 @@
 
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
-import { useMemo } from "react";
 
 const userScheme = new mongoose.Schema({
   username: {
