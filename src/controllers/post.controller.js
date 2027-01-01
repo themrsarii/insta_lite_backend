@@ -3,6 +3,8 @@ import Post from '../models/post.model.js'
 
 import Comment from '../models/comment.model.js';
 
+import Like from '../models/like.model.js';
+
 export const createPost = async (req, res) => {
     const user = req.user;
     const caption = req.body.caption;
@@ -178,6 +180,47 @@ export const getReplies = async (req,res)=>{
         message:"Replies Fetched Successfully",
         data:{
             replies
+        }
+    })
+}
+
+export const likePost = async (req,res)=>{
+    const user= req.user;
+    const postId = req.params.postId;
+    const post = await Post.findById(postId);
+
+    if(!post){
+        return res.status(404).json({
+            message: "Post not found"
+        })
+    }
+
+    const isAlreadyLiked= await Like.findOne({
+        user: user.id,
+        post: postId
+    })
+
+    if(isAlreadyLiked){
+        await Like.findByIdAndDelete(isAlreadyLiked._id)
+        return res.status(200).json({
+            message: "Post unliked successfully",
+            data:{
+                isLiked: false,
+                likedId:isAlreadyLiked._id
+            }
+        })
+    }
+
+    const like = await Like.create({
+        user: user.id,
+        post: postId
+    })
+    
+    res.status(201).json({
+        message:"Post Liked successfully",
+        data:{
+            isLiked: true,
+            likedId: like._id
         }
     })
 }
