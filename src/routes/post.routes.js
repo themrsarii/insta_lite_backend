@@ -2,7 +2,7 @@
 import { Router } from "express";
 import { authenticate } from "../middlewares/auth.middleware.js";
 import multer from "multer";
-import { createPost, getPosts ,getUserPosts, addComment, addCommentReply, getComments} from "../controllers/post.controller.js";
+import { createPost, getPosts ,getUserPosts, addComment, addCommentReply, getComments , getReplies} from "../controllers/post.controller.js";
 import path from "path";
 import fs from "fs";
 
@@ -51,6 +51,9 @@ router.post("/comment/:postId",authenticate, addComment)
 router.post("/comment/:postId/:commentId",authenticate, addCommentReply)
 
 router.get("/comment/:postId", authenticate , getComments)
+
+router.get("/comment/:postId/:commentId", authenticate, getReplies)
+
 
 
 export default router;
