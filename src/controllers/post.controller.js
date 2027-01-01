@@ -82,3 +82,43 @@ export const addComment = async (req,res)=>{
         }
     })
 }
+
+export const addCommentReply = async (req,res)=>{
+    const {content} = req.body;
+    const user = req.user;
+    const postId = req.params.postId;
+    const parentCommentId = req.params.commentId;
+
+    const post = await Post.findById(postId);
+
+    if(!post){
+        return res.status(404).josn({
+            message: "Post not found"
+        })
+    }
+
+    const parentComment = await Comment.findOne({
+        _id: parentCommentId,
+        post: postId
+    })
+
+    if(!parentComment){
+        return res.status(404).json({
+            message: "Parent Comment not Found"
+        })
+    }
+
+    const comment = await Comment.create({
+        user: user.id,
+        post: postId,
+        content: content,
+        parentComment: parentCommentId
+    })
+
+    res.status(201).json({
+        message: 'Reply added Successfully',
+        data:{
+            comment
+        }
+    })
+}
