@@ -1,6 +1,8 @@
 
 import Post from '../models/post.model.js'
 
+import Comment from '../models/comment.model.js';
+
 export const createPost = async (req, res) => {
     const user = req.user;
     const caption = req.body.caption;
@@ -40,4 +42,43 @@ export const getPosts = async (req,res)=>{
         }
     })
 
+}
+
+export const getUserPosts = async (req,res)=>{
+    const userId =  req.params.userId;
+    const posts = await Post.find({user:userId}).populate("user","_id username")
+
+    res.status(200).json({
+        message: "Posts fetched Successfully",
+        data: {
+            posts
+        }
+    })
+}
+
+
+export const addComment = async (req,res)=>{
+    const {content} = req.body;
+    const user = req.user;
+    const postId = req.params.postId;
+
+    const post  = await Post.findById(postId);
+    if(!post){
+        return res.status(404).json({
+            message:"Post not found"
+        })
+    }
+
+    const comment =  await Comment.create({
+        user: user.id,
+        post: postId,
+        content: content
+    })
+
+    res.status(201).json({
+        message: "Comment Added Successfully",
+        data:{
+            comment
+        }
+    })
 }
