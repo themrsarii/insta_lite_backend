@@ -122,3 +122,26 @@ export const addCommentReply = async (req,res)=>{
         }
     })
 }
+
+export const getComments = async (req,res)=>{
+    const postId = req.params.postId;
+    const post =  await Post.findById(postId);
+
+    if(!post){
+        return res.status(404).json({
+            message: "Post not found"
+        })
+    }
+
+    const comments= await Comment.find({
+        post:postId,
+        parentComment: null
+    })
+
+    res.status(200).json({
+        message: "Comments fetched successfully",
+        data:{
+            comments
+        }
+    })
+}
