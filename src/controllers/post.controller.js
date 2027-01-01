@@ -28,3 +28,16 @@ export const createPost = async (req, res) => {
         }
     });
 };
+
+export const getPosts = async (req,res)=>{
+    const user = req.user;
+    const posts = await Post.find({user: user.id})
+
+    res.status(200).json({
+        message : "Posts fetched successfully",
+        data: {
+            posts
+        }
+    })
+
+}

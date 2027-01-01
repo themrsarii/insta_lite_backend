@@ -2,7 +2,7 @@
 import { Router } from "express";
 import { authenticate } from "../middlewares/auth.middleware.js";
 import multer from "multer";
-import { createPost } from "../controllers/post.controller.js";
+import { createPost, getPosts } from "../controllers/post.controller.js";
 import path from "path";
 import fs from "fs";
 
@@ -40,5 +40,7 @@ router.post(
     upload.array("files", 10),
     createPost
 );
+
+router.get("/",authenticate, getPosts)
 
 export default router;
